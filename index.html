@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spaceman Pro — Live Orbit (Rupiah, Up to 500x)</title>
+  <style>
+    :root {
+      --bg-deep: #060913;
+      --bg-card: rgba(15, 23, 42, 0.88);
+      --bg-soft: rgba(30, 41, 59, 0.65);
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.4);
+      --success: #22c55e;
+      --danger: #ef4444;
+      --gold: #facc15;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.14), transparent 45%),
+        var(--bg-deep);
+      color: var(--text);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #86efac;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .balance-box {
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+    }
+
+    .balance-box strong {
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-topup, .btn-ghost {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-topup {
+      background: linear-gradient(135deg, #eab308, #facc15);
+      color: #1e1b04;
+      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.28);
+    }
+
+    .btn-topup:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+    }
+
+    .main-grid {
+      width: 100%;
+      max-width: 1120px;
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .arena-wrapper {
+      position: relative;
+      border-radius: 15px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #040711;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 390px;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      font-size: 0.8rem;
+    }
+
+    .hud-pill {
+      background: rgba(6, 9, 19, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 5px 11px;
+      border-radius: 999px;
+      color: var(--muted);
+    }
+
+    .hud-pill strong {
+      color: var(--text);
+    }
+
+    .multiplier-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+      padding: 14px;
+    }
+
+    .multiplier-value {
+      font-size: clamp(2.7rem, 6.5vw, 4.4rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 28px var(--accent-glow);
+      transition: color 0.15s ease;
+    }
+
+    .multiplier-value.countdown {
+      color: var(--accent);
+      font-size: clamp(2.1rem, 4.5vw, 3rem);
+    }
+
+    .multiplier-value.hyper {
+      color: var(--gold);
+      text-shadow: 0 0 32px rgba(250, 204, 21, 0.65);
+    }
+
+    .multiplier-value.crashed {
+      color: var(--danger);
+      text-shadow: 0 0 28px rgba(239, 68, 68, 0.65);
+    }
+
+    .multiplier-value.cashed {
+      color: var(--success);
+      text-shadow: 0 0 28px rgba(34, 197, 94, 0.65);
+    }
+
+    .status-label {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: rgba(6, 9, 19, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    .history-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .history-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .history-pill.low {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
+    .history-pill.mid {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+    }
+
+    .history-pill.high {
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde047;
+    }
+
+    .history-pill.mega {
+      background: rgba(168, 85, 247, 0.26);
+      border-color: rgba(250, 204, 21, 0.45);
+      color: #facc15;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-box strong {
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .controls h2 {
+      font-size: 1.08rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .quick-bets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .chip-btn {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 6px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-launch {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #03111f;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-queued {
+      background: linear-gradient(135deg, #d97706, #facc15);
+      color: #1e1b04;
+    }
+
+    .btn-cashout {
+      background: linear-gradient(135deg, #16a34a, #4ade80);
+      color: #052e16;
+      box-shadow: 0 8px 24px rgba(74, 222, 128, 0.4);
+    }
+
+    .panel-box {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .info-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .info-row strong {
+      color: var(--text);
+    }
+
+    .tx-list {
+      max-height: 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .tx-plus {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .tx-minus {
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 0.8rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .close-btn {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .quick-dep-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .chip-dep {
+      background: rgba(2, 6, 23, 0.8);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-dep:hover {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.12);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div class="brand">🚀 <span>SPACEMAN</span> PRO</div>
+      <div class="live-badge"><span class="live-dot"></span> ORBIT JALAN TERUS • MAX 500x</div>
+    </div>
+    <div class="header-actions">
+      <div class="balance-box">Saldo: <strong id="balanceDisplay">Rp 100.000</strong></div>
+      <button id="openDepositBtn" type="button" class="btn-topup">+ Deposit Rupiah</button>
+      <button id="soundToggleBtn" type="button" class="btn-ghost">🔊 Suara: ON</button>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <section class="card">
+      <div class="arena-wrapper">
+        <canvas id="spaceCanvas" width="700" height="390"></canvas>
+        <div class="hud-top">
+          <div class="hud-pill">Sektor: <strong id="sectorLabel">Siaga Peluncuran</strong></div>
+          <div class="hud-pill">Ronde #<strong id="roundNumberLabel">1</strong> • <strong id="speedLabel">1.0x</strong></div>
+        </div>
+        <div class="multiplier-overlay">
+          <div id="multiplierDisplay" class="multiplier-value countdown">00:05</div>
+          <div id="statusDisplay" class="status-label">Menunggu peluncuran otomatis...</div>
+        </div>
+      </div>
+
+      <div id="historyBar" class="history-bar" aria-label="Riwayat pengali ronde"></div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span>Ronde Diikuti</span>
+          <strong id="statRounds">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Menang Cash-Out</span>
+          <strong id="statWins">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>Pengali Tertinggi</span>
+          <strong id="statBestMult">0.00x</strong>
+        </div>
+        <div class="stat-box">
+          <span>Profit Bersih</span>
+          <strong id="statNetProfit">Rp 0</strong>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card controls">
+      <h2>Kontrol Misi</h2>
+
+      <div>
+        <label for="betInput">Nominal Taruhan (Rupiah)</label>
+        <input id="betInput" type="number" min="1" step="1000" value="10000" />
+        <div class="quick-bets">
+          <button type="button" class="chip-btn" data-add="5000">+5rb</button>
+          <button type="button" class="chip-btn" data-add="25000">+25rb</button>
+          <button type="button" class="chip-btn" data-half="1">1/2</button>
+          <button type="button" class="chip-btn" data-max="1">MAX</button>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <label for="autoCashoutInput">Auto Cash-Out</label>
+          <input id="autoCashoutInput" type="number" min="1.10" max="500" step="0.10" placeholder="Misal: 100.00" />
+        </div>
+        <div>
+          <label for="paceSelect">Kecepatan Orbit</label>
+          <select id="paceSelect">
+            <option value="0.9">Santai (0.9x)</option>
+            <option value="1.0" selected>Normal (1.0x)</option>
+            <option value="1.35">Turbo (1.35x)</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="toggle-row">
+        <span>
+          <strong style="color:var(--text); display:block;">Pilot Otomatis (Jalan Sendiri)</strong>
+          <span style="font-size:0.75rem; color:var(--muted);">Pasang taruhan & cash-out otomatis tiap ronde</span>
+        </span>
+        <input id="autoBetToggle" type="checkbox" />
+      </label>
+
+      <button id="mainActionBtn" type="button" class="action-btn btn-launch">
+        IKUT RONDE INI
+      </button>
+
+      <div class="panel-box">
+        <div class="info-row">
+          <span>Estimasi Hadiah:</span>
+          <strong id="potentialWin">Rp 10.000</strong>
+        </div>
+        <div class="info-row">
+          <span>Status Taruhan Anda:</span>
+          <strong id="betStatusText">Menonton (Tidak ikut)</strong>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:var(--text);">Riwayat Saldo & Deposit</strong>
+          <button id="clearTxBtn" type="button" class="link-btn">Bersihkan</button>
+        </div>
+        <div id="txList" class="tx-list"></div>
+      </div>
+
+      <div class="footer-actions">
+        <button id="claimBonusBtn" type="button" class="link-btn">Klaim Bonus (+Rp 25.000)</button>
+        <button id="resetAllBtn" type="button" class="link-btn">Reset Data</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modal Deposit Bebas -->
+  <div id="depositModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="depositTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="depositTitle">Deposit Rupiah Bebas</h3>
+        <button id="closeDepositBtn" type="button" class="close-btn" aria-label="Tutup">✕</button>
+      </div>
+
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+        Masukkan nominal Rupiah bebas berapapun (minimal Rp 1) atau klik pintasan cepat di bawah.
+      </p>
+
+      <div class="quick-dep-grid">
+        <button type="button" class="chip-dep" data-dep="10000">+10rb</button>
+        <button type="button" class="chip-dep" data-dep="50000">+50rb</button>
+        <button type="button" class="chip-dep" data-dep="250000">+250rb</button>
+        <button type="button" class="chip-dep" data-dep="1000000">+1jt</button>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label for="customDepositInput">Nominal Deposit (Rp)</label>
+        <input id="customDepositInput" type="number" min="1" step="1" placeholder="Ketik nominal bebas, misal: 77777" />
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label for="methodSelect">Metode Simulasi</label>
+        <select id="methodSelect">
+          <option value="QRIS Simulasi">QRIS Simulasi</option>
+          <option value="E-Wallet Simulasi">E-Wallet Simulasi</option>
+          <option value="Transfer Bank Simulasi">Transfer Bank Simulasi</option>
+        </select>
+      </div>
+
+      <button id="confirmDepositBtn" type="button" class="action-btn btn-launch">
+        KONFIRMASI DEPOSIT
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "spaceman_pro_live_idr_v4";
+    const COUNTDOWN_MS = 5000;
+    const CRASH_PAUSE_MS = 2000;
+    const MAX_CRASH_POINT = 500.0;
+
+    const canvas = document.getElementById("spaceCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const balanceDisplay = document.getElementById("balanceDisplay");
+    const multiplierDisplay = document.getElementById("multiplierDisplay");
+    const statusDisplay = document.getElementById("statusDisplay");
+    const sectorLabel = document.getElementById("sectorLabel");
+    const roundNumberLabel = document.getElementById("roundNumberLabel");
+    const speedLabel = document.getElementById("speedLabel");
+    const historyBar = document.getElementById("historyBar");
+    const betInput = document.getElementById("betInput");
+    const autoCashoutInput = document.getElementById("autoCashoutInput");
+    const paceSelect = document.getElementById("paceSelect");
+    const autoBetToggle = document.getElementById("autoBetToggle");
+    const mainActionBtn = document.getElementById("mainActionBtn");
+    const potentialWin = document.getElementById("potentialWin");
+    const betStatusText = document.getElementById("betStatusText");
+    const txList = document.getElementById("txList");
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const toastEl = document.getElementById("toast");
+
+    const statRounds = document.getElementById("statRounds");
+    const statWins = document.getElementById("statWins");
+    const statBestMult = document.getElementById("statBestMult");
+    const statNetProfit = document.getElementById("statNetProfit");
+
+    const depositModal = document.getElementById("depositModal");
+    const openDepositBtn = document.getElementById("openDepositBtn");
+    const closeDepositBtn = document.getElementById("closeDepositBtn");
+    const customDepositInput = document.getElementById("customDepositInput");
+    const methodSelect = document.getElementById("methodSelect");
+    const confirmDepositBtn = document.getElementById("confirmDepositBtn");
+    const claimBonusBtn = document.getElementById("claimBonusBtn");
+    const clearTxBtn = document.getElementById("clearTxBtn");
+    const resetAllBtn = document.getElementById("resetAllBtn");
+
+    let state = loadState();
+
+    let phase = "COUNTDOWN";
+    let phaseStart = performance.now();
+    let roundNumber = 1;
+
+    let activeBet = 0;
+    let hasCashedOut = false;
+    let queuedBet = 0;
+
+    let multiplier = 1.0;
+    let crashPoint = 1.0;
+    let lastTickBeep = 1.0;
+    let audioCtx = null;
+
+    const stars = Array.from({ length: 90 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.9 + 0.5,
+      speed: Math.random() * 1.6 + 0.4
+    }));
+
+    function defaultState() {
+      return {
+        balance: 100000,
+        soundEnabled: true,
+        history: [1.45, 3.2, 125.4, 5.8, 2.04, 48.2],
+        stats: {
+          rounds: 0,
+          wins: 0,
+          bestCashoutMult: 0,
+          netProfit: 0
+        },
+        transactions: [
+          { label: "Saldo Awal Misi", amount: 100000, type: "plus", time: nowTime() }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, stats: { ...defaultState().stats, ...(parsed.stats || {}) } };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatIDR(num) {
+      return "Rp " + Math.floor(num).toLocaleString("id-ID");
+    }
+
+    function formatNum(num) {
+      return Math.floor(num).toLocaleString("id-ID");
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+    }
+
+    function playTone(freq, duration = 0.08, type = "sine", gainVal = 0.05) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = gainVal;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {
+        // Abaikan jika audio diblokir
+      }
+    }
+
+    function addTransaction(label, amount, type) {
+      state.transactions.unshift({ label, amount: Math.floor(amount), type, time: nowTime() });
+      state.transactions = state.transactions.slice(0, 30);
+      saveState();
+      renderTransactions();
+    }
+
+    function renderTransactions() {
+      if (!state.transactions.length) {
+        txList.innerHTML = `<div style="font-size:0.78rem; color:var(--muted);">Belum ada riwayat transaksi.</div>`;
+        return;
+      }
+      txList.innerHTML = state.transactions
+        .map((tx) => {
+          const sign = tx.type === "plus" ? "+" : "-";
+          const cls = tx.type === "plus" ? "tx-plus" : "tx-minus";
+          return `
+            <div class="tx-item">
+              <div>
+                <div style="color:var(--text); font-weight:600;">${tx.label}</div>
+                <div style="font-size:0.7rem; color:var(--muted);">${tx.time}</div>
+              </div>
+              <span class="${cls}">${sign}${formatIDR(tx.amount)}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderStats() {
+      statRounds.textContent = formatNum(state.stats.rounds);
+      statWins.textContent = formatNum(state.stats.wins);
+      statBestMult.textContent = state.stats.bestCashoutMult > 0 ? `${state.stats.bestCashoutMult.toFixed(2)}x` : "0.00x";
+      const net = state.stats.netProfit;
+      statNetProfit.textContent = `${net >= 0 ? "+" : "-"}${formatIDR(Math.abs(net))}`;
+      statNetProfit.style.color = net > 0 ? "var(--success)" : net < 0 ? "#fca5a5" : "var(--text)";
+    }
+
+    function renderHistory() {
+      historyBar.innerHTML = "";
+      state.history.slice(0, 14).forEach((val) => {
+        let cls = "mid";
+        if (val < 1.5) cls = "low";
+        else if (val >= 50) cls = "mega";
+        else if (val >= 5) cls = "high";
+
+        const pill = document.createElement("span");
+        pill.className = "history-pill " + cls;
+        pill.textContent = `${val.toFixed(2)}x`;
+        historyBar.appendChild(pill);
+      });
+    }
+
+    function updateBalanceUI() {
+      balanceDisplay.textContent = formatIDR(state.balance);
+      saveState();
+    }
+
+    function updatePotentialWin() {
+      const refBet = phase === "FLYING" && activeBet > 0 ? activeBet : Math.max(0, Number(betInput.value) || 0);
+      const mult = phase === "FLYING" && activeBet > 0 && !hasCashedOut ? multiplier : 1;
+      potentialWin.textContent = formatIDR(refBet * mult);
+    }
+
+    function updateHudSector(mult) {
+      if (phase === "COUNTDOWN") {
+        sectorLabel.textContent = "Siaga Peluncuran";
+      } else if (mult < 2.0) {
+        sectorLabel.textContent = "Orbit Rendah";
+      } else if (mult < 10.0) {
+        sectorLabel.textContent = "Sabuk Asteroid";
+      } else if (mult < 50.0) {
+        sectorLabel.textContent = "Nebula Dalam";
+      } else if (mult < 100.0) {
+        sectorLabel.textContent = "Gerbang Hyperdrive";
+      } else {
+        sectorLabel.textContent = "Galaksi 100x+";
+      }
+      speedLabel.textContent = `${(Number(paceSelect.value) || 1).toFixed(2)}x`;
+      roundNumberLabel.textContent = String(roundNumber);
+    }
+
+    function generateCrashPoint(betAmt = 0) {
+      // Perlindungan taruhan besar agar tidak crash instan di ~1.00x
+      let minSafe = 1.15;
+      if (betAmt >= 250000) {
+        minSafe = 2.60;
+      } else if (betAmt >= 100000) {
+        minSafe = 2.15;
+      } else if (betAmt >= 50000) {
+        minSafe = 1.80;
+      } else if (betAmt >= 20000) {
+        minSafe = 1.50;
+      }
+
+      const autoTarget = parseFloat(autoCashoutInput.value);
+      const wantsHighTarget = !Number.isNaN(autoTarget) && autoTarget >= 25;
+
+      // Peluang 100x+ dibuat sedikit lebih mudah (dasar ~14%, naik jika bet besar atau target tinggi)
+      let megaChance = 0.14;
+      if (betAmt >= 50000) megaChance += 0.05;
+      if (wantsHighTarget) megaChance += 0.08;
+
+      const roll = Math.random();
+      let raw;
+
+      if (roll < megaChance) {
+        // Mega Run: 100.00x hingga 500.00x (lebih condong ke kisaran 100x-260x namun tetap bisa sampai 500x)
+        const t = Math.pow(Math.random(), 1.55);
+        raw = 100.0 + t * (MAX_CRASH_POINT - 100.0);
+      } else if (roll < megaChance + 0.24) {
+        // High Run: 25.00x hingga 99.99x
+        raw = 25.0 + Math.pow(Math.random(), 1.25) * 75.0;
+      } else if (roll < megaChance + 0.56) {
+        // Mid-High Run: 5.00x hingga 25.00x
+        raw = 5.0 + Math.random() * 20.0;
+      } else {
+        // Normal Run di atas batas aman
+        raw = minSafe + Math.pow(Math.random(), 1.1) * 4.0;
+      }
+
+      raw = Math.max(minSafe, Math.min(MAX_CRASH_POINT, raw));
+      return +raw.toFixed(2);
+    }
+
+    function computeMultiplierFromElapsed(elapsedSec) {
+      if (elapsedSec <= 0) return 1.0;
+      const base = 1 + Math.pow(elapsedSec * 0.58, 1.58);
+      if (base <= 15) return +base.toFixed(2);
+      const extra = Math.pow((base - 15) * 0.38, 1.42);
+      return +Math.min(MAX_CRASH_POINT, 15 + extra).toFixed(2);
+    }
+
+    function placeBetForCurrentRound(betAmt) {
+      if (phase !== "COUNTDOWN" || activeBet > 0) return false;
+      if (betAmt < 1 || betAmt > state.balance) return false;
+
+      state.balance -= betAmt;
+      state.stats.rounds += 1;
+      activeBet = betAmt;
+      hasCashedOut = false;
+
+      updateBalanceUI();
+      renderStats();
+      addTransaction(`Taruhan Ronde #${roundNumber}`, betAmt, "minus");
+      betStatusText.textContent = `Aktif (${formatIDR(activeBet)})`;
+      syncActionButton();
+      updatePotentialWin();
+      return true;
+    }
+
+    function toggleQueueNextRound() {
+      if (queuedBet > 0) {
+        queuedBet = 0;
+        betStatusText.textContent = "Antrean dibatalkan";
+        showToast("Taruhan ronde berikutnya dibatalkan.");
+        syncActionButton();
+        return;
+      }
+
+      const bet = Math.floor(Number(betInput.value));
+      if (!bet || bet < 1) {
+        showToast("Minimal taruhan Rp 1.");
+        return;
+      }
+      if (bet > state.balance) {
+        showToast("Saldo kurang! Silakan deposit Rupiah dulu.");
+        openDepositModal();
+        return;
+      }
+
+      queuedBet = bet;
+      betStatusText.textContent = `Antre Ronde #${roundNumber + 1} (${formatIDR(queuedBet)})`;
+      showToast(`Siap ikut Ronde #${roundNumber + 1} sebesar ${formatIDR(queuedBet)}`);
+      syncActionButton();
+    }
+
+    function syncActionButton() {
+      if (phase === "COUNTDOWN") {
+        if (activeBet > 0) {
+          mainActionBtn.textContent = `TARUHAN AKTIF (${formatIDR(activeBet)})`;
+          mainActionBtn.className = "action-btn btn-queued";
+          mainActionBtn.disabled = true;
+        } else {
+          mainActionBtn.textContent = "PASANG TARUHAN RONDE INI";
+          mainActionBtn.className = "action-btn btn-launch";
+          mainActionBtn.disabled = false;
+        }
+      } else if (phase === "FLYING") {
+        if (activeBet > 0 && !hasCashedOut) {
+          mainActionBtn.textContent = "AMBIL HADIAH (CASH OUT)";
+          mainActionBtn.className = "action-btn btn-cashout";
+          mainActionBtn.disabled = false;
+        } else if (activeBet > 0 && hasCashedOut) {
+          mainActionBtn.textContent = "HADIAH SUDAH DIAMBIL";
+          mainActionBtn.className = "action-btn btn-launch";
+          mainActionBtn.disabled = true;
+        } else {
+          mainActionBtn.textContent = queuedBet > 0
+            ? `BATAL ANTRE RONDE #${roundNumber + 1} (${formatIDR(queuedBet)})`
+            : `IKUT RONDE #${roundNumber + 1}`;
+          mainActionBtn.className = queuedBet > 0 ? "action-btn btn-queued" : "action-btn btn-launch";
+          mainActionBtn.disabled = false;
+        }
+      } else {
+        mainActionBtn.textContent = queuedBet > 0
+          ? `TERDAFTAR DI RONDE #${roundNumber + 1}`
+          : "MENUNGGU RONDE BERIKUTNYA...";
+        mainActionBtn.className = "action-btn btn-launch";
+        mainActionBtn.disabled = true;
+      }
+    }
+
+    function cashOut() {
+      if (phase !== "FLYING" || activeBet <= 0 || hasCashedOut) return;
+      hasCashedOut = true;
+      const winAmount = Math.floor(activeBet * multiplier);
+      const netGain = winAmount - activeBet;
+
+      state.balance += winAmount;
+      state.stats.wins += 1;
+      state.stats.netProfit += netGain;
+      if (multiplier > state.stats.bestCashoutMult) {
+        state.stats.bestCashoutMult = multiplier;
+      }
+
+      updateBalanceUI();
+      renderStats();
+      addTransaction(`Cash-Out ${multiplier.toFixed(2)}x (#${roundNumber})`, winAmount, "plus");
+      playTone(780, 0.14, "triangle", 0.08);
+
+      multiplierDisplay.className = "multiplier-value cashed";
+      statusDisplay.textContent = `Ambil Hadiah di ${multiplier.toFixed(2)}x (+${formatIDR(winAmount)})`;
+      betStatusText.textContent = `Menang ${formatIDR(winAmount)}`;
+      syncActionButton();
+    }
+
+    function startCountdown(now) {
+      phase = "COUNTDOWN";
+      phaseStart = now;
+      activeBet = 0;
+      hasCashedOut = false;
+      multiplier = 1.0;
+      lastTickBeep = 1.0;
+
+      multiplierDisplay.className = "multiplier-value countdown";
+      updateHudSector(1.0);
+
+      if (autoBetToggle.checked && queuedBet === 0) {
+        const autoAmt = Math.floor(Number(betInput.value));
+        if (autoAmt >= 1 && autoAmt <= state.balance) {
+          queuedBet = autoAmt;
+        }
+      }
+
+      if (queuedBet > 0) {
+        const amt = queuedBet;
+        queuedBet = 0;
+        if (!placeBetForCurrentRound(amt)) {
+          betStatusText.textContent = "Saldo kurang untuk taruhan";
+        }
+      } else {
+        betStatusText.textContent = "Menonton (Tidak ikut)";
+      }
+
+      syncActionButton();
+      updatePotentialWin();
+    }
+
+    function startFlight(now) {
+      phase = "FLYING";
+      phaseStart = now;
+      crashPoint = generateCrashPoint(activeBet);
+      multiplier = 1.0;
+      lastTickBeep = 1.0;
+
+      multiplierDisplay.textContent = "1.00x";
+      multiplierDisplay.className = "multiplier-value";
+      statusDisplay.textContent = activeBet > 0
+        ? "Spaceman mengorbit — Taruhan aktif!"
+        : "Spaceman mengorbit otomatis...";
+      playTone(320, 0.1, "triangle", 0.05);
+      syncActionButton();
+    }
+
+    function endFlight(now) {
+      phase = "ENDED";
+      phaseStart = now;
+      playTone(150, 0.25, "sawtooth", 0.08);
+
+      state.history.unshift(crashPoint);
+      state.history = state.history.slice(0, 20);
+      saveState();
+      renderHistory();
+
+      if (activeBet > 0 && !hasCashedOut) {
+        state.stats.netProfit -= activeBet;
+        renderStats();
+        betStatusText.textContent = "Hangus";
+      }
+      saveState();
+
+      multiplierDisplay.textContent = `${crashPoint.toFixed(2)}x`;
+      multiplierDisplay.className = "multiplier-value crashed";
+
+      if (activeBet > 0) {
+        statusDisplay.textContent = hasCashedOut
+          ? `Sinyal putus di ${crashPoint.toFixed(2)}x — Hadiahmu aman!`
+          : `CRASH di ${crashPoint.toFixed(2)}x — Taruhan hangus`;
+      } else {
+        statusDisplay.textContent = `Sinyal putus di ${crashPoint.toFixed(2)}x (Ronde otomatis)`;
+      }
+
+      syncActionButton();
+    }
+
+    function drawSpaceman(x, y, angle, exploded) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      if (exploded) {
+        for (let i = 0; i < 16; i++) {
+          const a = (Math.PI * 2 * i) / 16;
+          const dist = 16 + Math.random() * 18;
+          ctx.fillStyle = i % 2 === 0 ? "#ef4444" : "#facc15";
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * dist, Math.sin(a) * dist, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
+
+      const flameLen = 14 + Math.random() * 16;
+      ctx.fillStyle = multiplier >= 100 ? "#facc15" : "#f97316";
+      ctx.beginPath();
+      ctx.moveTo(-14, 4);
+      ctx.lineTo(-14 - flameLen, 0);
+      ctx.lineTo(-14, -4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.roundRect(-14, -10, 22, 20, 7);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(6, -3, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = multiplier >= 100 ? "#a855f7" : "#0ea5e9";
+      ctx.beginPath();
+      ctx.arc(9, -3, 7.5, -Math.PI * 0.4, Math.PI * 0.45);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawScene(elapsedSec, exploded = false, isFlying = false) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const starBoost = 1 + Math.min(8, Math.log10(Math.max(1, multiplier)) * 2.5);
+      stars.forEach((s) => {
+        if (isFlying) {
+          s.x -= s.speed * starBoost;
+          s.y += s.speed * 0.3 * starBoost;
+          if (s.x < 0) s.x = canvas.width;
+          if (s.y > canvas.height) s.y = 0;
+        }
+        ctx.fillStyle = multiplier >= 100 ? "rgba(253, 224, 71, 0.8)" : "rgba(255, 255, 255, 0.78)";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const logProgress = isFlying
+        ? Math.min(1, Math.log10(Math.max(1, multiplier)) / Math.log10(MAX_CRASH_POINT))
+        : exploded ? 0.65 : 0;
+
+      const startX = 56;
+      const startY = canvas.height - 48;
+      const endX = startX + logProgress * (canvas.width - 150);
+      const endY = startY - Math.pow(logProgress, 0.78) * (canvas.height - 135);
+
+      ctx.strokeStyle = exploded ? "#ef4444" : multiplier >= 100 ? "#facc15" : "#38bdf8";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.quadraticCurveTo(startX + (endX - startX) * 0.5, startY, endX, endY);
+      ctx.stroke();
+
+      const bob = isFlying ? Math.sin(elapsedSec * 11) * 4 : 0;
+      drawSpaceman(endX, endY + bob, -0.25, exploded);
+    }
+
+    function gameLoop(now) {
+      const dtMs = now - phaseStart;
+
+      if (phase === "COUNTDOWN") {
+        const remainingSec = Math.max(0, Math.ceil((COUNTDOWN_MS - dtMs) / 1000));
+        multiplierDisplay.textContent = `00:0${remainingSec}`;
+        statusDisplay.textContent = activeBet > 0
+          ? `Ronde #${roundNumber} meluncur otomatis dalam ${remainingSec}d`
+          : `Ronde #${roundNumber} meluncur dalam ${remainingSec}d (Mode pantau aktif)`;
+        drawScene(0, false, false);
+
+        if (dtMs >= COUNTDOWN_MS) {
+          startFlight(now);
+        }
+      } else if (phase === "FLYING") {
+        const pace = Number(paceSelect.value) || 1.0;
+        const elapsed = (dtMs / 1000) * pace;
+        multiplier = computeMultiplierFromElapsed(elapsed);
+
+        const stepBeep = multiplier >= 20 ? 5 : 1;
+        if (multiplier - lastTickBeep >= stepBeep) {
+          lastTickBeep = Math.floor(multiplier / stepBeep) * stepBeep;
+          playTone(450 + Math.min(450, Math.log2(multiplier + 1) * 90), 0.04, "sine", 0.025);
+        }
+
+        const autoVal = parseFloat(autoCashoutInput.value);
+        if (activeBet > 0 && !hasCashedOut && !Number.isNaN(autoVal) && autoVal >= 1.1 && multiplier >= autoVal) {
+          multiplier = +Math.min(MAX_CRASH_POINT, autoVal).toFixed(2);
+          multiplierDisplay.textContent = `${multiplier.toFixed(2)}x`;
+          cashOut();
+        }
+
+        if (multiplier >= crashPoint) {
+          endFlight(now);
+        } else {
+          multiplierDisplay.textContent = `${multiplier.toFixed(2)}x`;
+          if (!hasCashedOut) {
+            multiplierDisplay.className = multiplier >= 100
+              ? "multiplier-value hyper"
+              : "multiplier-value";
+          }
+          updateHudSector(multiplier);
+          updatePotentialWin();
+          drawScene(elapsed, false, true);
+        }
+      } else if (phase === "ENDED") {
+        drawScene(4, true, false);
+        if (dtMs >= CRASH_PAUSE_MS) {
+          roundNumber += 1;
+          startCountdown(now);
+        }
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function openDepositModal() {
+      depositModal.classList.add("open");
+      customDepositInput.focus();
+    }
+
+    function closeDepositModal() {
+      depositModal.classList.remove("open");
+    }
+
+    function processDeposit(amount, note = "") {
+      const cleanAmt = Math.floor(Number(amount));
+      if (!cleanAmt || cleanAmt < 1) {
+        showToast("Masukkan nominal deposit minimal Rp 1.");
+        return;
+      }
+      state.balance += cleanAmt;
+      updateBalanceUI();
+      addTransaction(note || `Deposit (${methodSelect.value})`, cleanAmt, "plus");
+      playTone(660, 0.14, "sine", 0.08);
+      showToast(`Berhasil deposit +${formatIDR(cleanAmt)}!`);
+      closeDepositModal();
+      customDepositInput.value = "";
+      syncActionButton();
+    }
+
+    openDepositBtn.addEventListener("click", openDepositModal);
+    closeDepositBtn.addEventListener("click", closeDepositModal);
+    depositModal.addEventListener("click", (e) => {
+      if (e.target === depositModal) closeDepositModal();
+    });
+
+    document.querySelectorAll(".chip-dep").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const amt = Number(btn.dataset.dep);
+        processDeposit(amt, `Deposit Cepat (${methodSelect.value})`);
+      });
+    });
+
+    confirmDepositBtn.addEventListener("click", () => {
+      processDeposit(customDepositInput.value, `Deposit ${methodSelect.value}`);
+    });
+
+    customDepositInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        processDeposit(customDepositInput.value, `Deposit ${methodSelect.value}`);
+      }
+    });
+
+    claimBonusBtn.addEventListener("click", () => {
+      processDeposit(25000, "Bonus Kadet");
+    });
+
+    clearTxBtn.addEventListener("click", () => {
+      state.transactions = [];
+      saveState();
+      renderTransactions();
+      showToast("Riwayat transaksi dibersihkan.");
+    });
+
+    resetAllBtn.addEventListener("click", () => {
+      state = defaultState();
+      queuedBet = 0;
+      saveState();
+      updateBalanceUI();
+      renderStats();
+      renderHistory();
+      renderTransactions();
+      showToast("Saldo & statistik direset.");
+      syncActionButton();
+    });
+
+    soundToggleBtn.addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      soundToggleBtn.textContent = state.soundEnabled ? "🔊 Suara: ON" : "🔇 Suara: OFF";
+      saveState();
+    });
+
+    mainActionBtn.addEventListener("click", () => {
+      if (phase === "COUNTDOWN" && activeBet === 0) {
+        const bet = Math.floor(Number(betInput.value));
+        if (!bet || bet < 1) {
+          showToast("Minimal taruhan Rp 1.");
+          return;
+        }
+        if (bet > state.balance) {
+          showToast("Saldo kurang! Silakan deposit Rupiah dulu.");
+          openDepositModal();
+          return;
+        }
+        placeBetForCurrentRound(bet);
+      } else if (phase === "FLYING" && activeBet > 0 && !hasCashedOut) {
+        cashOut();
+      } else if (phase === "FLYING" && (activeBet === 0 || hasCashedOut)) {
+        toggleQueueNextRound();
+      }
+    });
+
+    autoBetToggle.addEventListener("change", () => {
+      if (autoBetToggle.checked) {
+        showToast("Pilot Otomatis aktif: taruhan akan jalan sendiri tiap ronde.");
+        if (phase === "COUNTDOWN" && activeBet === 0) {
+          const bet = Math.floor(Number(betInput.value));
+          if (bet >= 1 && bet <= state.balance) placeBetForCurrentRound(bet);
+        }
+      } else {
+        queuedBet = 0;
+        syncActionButton();
+        showToast("Pilot Otomatis dimatikan.");
+      }
+    });
+
+    betInput.addEventListener("input", updatePotentialWin);
+
+    document.querySelectorAll("[data-add]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cur = Number(betInput.value) || 0;
+        betInput.value = Math.min(Math.max(1, state.balance), cur + Number(btn.dataset.add));
+        updatePotentialWin();
+      });
+    });
+
+    document.querySelector("[data-half]").addEventListener("click", () => {
+      betInput.value = Math.max(1, Math.floor((Number(betInput.value) || 0) / 2));
+      updatePotentialWin();
+    });
+
+    document.querySelector("[data-max]").addEventListener("click", () => {
+      betInput.value = Math.max(1, Math.floor(state.balance));
+      updatePotentialWin();
+    });
+
+    soundToggleBtn.textContent = state.soundEnabled ? "🔊 Suara: ON" : "🔇 Suara: OFF";
+    updateBalanceUI();
+    renderStats();
+    renderHistory();
+    renderTransactions();
+    startCountdown(performance.now());
+    requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
